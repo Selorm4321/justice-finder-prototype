@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Justice Finder - Analytical Engine</title>
+    <meta name="description" content="Core analytical backend engine for the Justice Finder mobile application.">
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="logo">
+                <h1>Justice<span>Finder</span></h1>
+            </div>
+            <nav>
+                <ul>
+                    <li class="active" data-tab="wizard">Wizard</li>
+                    <li data-tab="ledger">Ledgers</li>
+                    <li data-tab="simulator">Video Simulator</li>
+                    <li data-tab="timeline">Timeline</li>
+                </ul>
+            </nav>
+            <div class="system-status">
+                <span class="status-indicator online"></span>
+                <p>Node: BC, Canada</p>
+                <p>Status: <span id="api-status">Connecting...</span></p>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="content-area">
+            
+            <!-- Wizard Tab -->
+            <section id="wizard" class="tab-content active">
+                <header>
+                    <h2>Transaction Triage</h2>
+                    <p>Analyze statements and identify Family vs Excluded property</p>
+                </header>
+                <div class="card">
+                    <div class="input-group">
+                        <label for="triage-input">Enter raw statement or text:</label>
+                        <textarea id="triage-input" placeholder="e.g. I bought a house in 2015 before we met, but we paid the mortgage together until we separated in 2022."></textarea>
+                    </div>
+                    <button class="primary-btn" id="analyze-triage-btn">Analyze Entry</button>
+                    
+                    <div class="result-container glassmorphism" id="triage-result" style="display: none;">
+                        <h3>Analysis Result</h3>
+                        <pre id="triage-output"></pre>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Ledger / Contradiction Tab -->
+            <section id="ledger" class="tab-content">
+                <header>
+                    <h2>Contradiction Engine</h2>
+                    <p>Cross-reference user statements or uploaded affidavits against opposing party ledger</p>
+                </header>
+
+                <div class="tabs-sub">
+                    <button class="sub-tab active" data-target="manual-input-section">Manual Input</button>
+                    <button class="sub-tab" data-target="file-upload-section">Upload Affidavits</button>
+                </div>
+
+                <div id="manual-input-section" class="sub-section active">
+                    <div class="card two-col">
+                        <div class="col">
+                            <label>Claimant Statement</label>
+                            <textarea id="claimant-input" placeholder="User's statement... e.g. We separated on Jan 1, 2022."></textarea>
+                        </div>
+                        <div class="col">
+                            <label>Respondent Statement</label>
+                            <textarea id="respondent-input" placeholder="Opposing party's claim... e.g. We separated in March 2023."></textarea>
+                        </div>
+                    </div>
+                    <button class="primary-btn" id="evaluate-consistency-btn">Evaluate Consistency</button>
+                </div>
+
+                <div id="file-upload-section" class="sub-section">
+                    <div class="card two-col" style="margin-bottom: 1.5rem;">
+                        <div class="col file-drop-zone">
+                            <label>Claimant Affidavit (PDF/TXT)</label>
+                            <input type="file" id="claimant-file" accept=".pdf,.txt" class="file-input">
+                            
+                            <label style="margin-top: 1.5rem;">Claimant Exhibits (Optional)</label>
+                            <input type="file" id="claimant-exhibits" accept=".pdf,.txt,.png,.jpg,.jpeg" class="file-input" multiple>
+                        </div>
+                        <div class="col file-drop-zone">
+                            <label>Respondent Affidavit (PDF/TXT)</label>
+                            <input type="file" id="respondent-file" accept=".pdf,.txt" class="file-input">
+                            
+                            <label style="margin-top: 1.5rem;">Respondent Exhibits (Optional)</label>
+                            <input type="file" id="respondent-exhibits" accept=".pdf,.txt,.png,.jpg,.jpeg" class="file-input" multiple>
+                        </div>
+                    </div>
+                    <button class="primary-btn" id="analyze-files-btn">Analyze Documents</button>
+                </div>
+
+                <div class="result-container glassmorphism" id="consistency-result" style="display: none;">
+                    <h3>Inconsistencies Found</h3>
+                    <pre id="consistency-output"></pre>
+                    
+                    <h3 style="margin-top: 2rem;">Cross-Referenced Timeline</h3>
+                    <div id="cross-timeline-output" class="timeline-visualizer"></div>
+                    
+                    <div class="export-actions" style="margin-top: 2rem; display: flex; gap: 1rem; border-top: 1px solid var(--border-color); padding-top: 1.5rem;">
+                        <button class="secondary-btn" id="export-text-btn">Save as Text</button>
+                        <button class="secondary-btn" id="export-csv-btn">Export Timeline to Excel</button>
+                        <button class="primary-btn" id="export-pdf-btn">Print / Save as PDF</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Timeline Tab -->
+            <section id="timeline" class="tab-content">
+                <header>
+                    <h2>Chronological Timeline</h2>
+                    <p>Parse raw transcripts to extract key dates and events</p>
+                </header>
+                <div class="card">
+                    <label>Raw Transcript / Notes</label>
+                    <textarea id="timeline-input" placeholder="Paste messy raw transcript here..."></textarea>
+                    <button class="primary-btn" id="generate-timeline-btn">Extract Timeline</button>
+                    <div class="result-container glassmorphism" id="timeline-result" style="display: none;">
+                        <h3>Timeline Events</h3>
+                        <div id="timeline-output" class="timeline-visualizer"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Video Simulator Tab -->
+            <section id="simulator" class="tab-content">
+                <header>
+                    <h2>Video Simulator</h2>
+                    <p>Analyze mock hearing statements</p>
+                </header>
+                <div class="card video-card">
+                    <div class="video-placeholder">
+                        <div class="play-icon">▶</div>
+                        <p>Simulated Hearing Input</p>
+                    </div>
+                    <p class="transcript-preview" id="sim-transcript">"I am the respondent. I received the inheritance of $50,000 on June 15, 2018."</p>
+                    <button class="primary-btn" id="simulate-btn">Process Transcript</button>
+                </div>
+            </section>
+
+        </main>
+    </div>
+    <script src="app.js"></script>
+</body>
+</html>
