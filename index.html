@@ -3,152 +3,866 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Justice Finder - Analytical Engine</title>
-    <meta name="description" content="Core analytical backend engine for the Justice Finder mobile application.">
+    <title>Justice Finder - Self-Representation Intake Module</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="styles.css">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
 </head>
 <body>
-    <div class="app-container">
-        <!-- Sidebar -->
-        <aside class="sidebar">
-            <div class="logo">
-                <h1>Justice<span>Finder</span></h1>
+    <header class="app-header">
+        <div class="logo-container">
+            <div class="logo-icon">⚖️</div>
+            <div class="logo-text">
+                <h1>Justice Finder</h1>
+                <span>Self-Representation Intake</span>
             </div>
-            <nav>
-                <ul>
-                    <li class="active" data-tab="wizard">Wizard</li>
-                    <li data-tab="ledger">Ledgers</li>
-                    <li data-tab="simulator">Video Simulator</li>
-                    <li data-tab="timeline">Timeline</li>
+        </div>
+        
+        <div class="header-actions" style="display: flex; gap: 1rem; align-items: center;">
+            <button type="button" id="btn-run-tests" class="btn btn-secondary btn-sm" style="background-color: rgba(99, 102, 241, 0.12); border-color: rgba(99, 102, 241, 0.25); color: #a5b4fc;" title="Run E2E Diagnostic Tests">
+                🧪 Run UI Diagnostic
+            </button>
+            <button id="quick-exit-btn" class="quick-exit-btn" title="Quick Exit (Esc)" aria-label="Quick Exit - immediately hides this page">
+                <span class="exit-icon">⚠️</span> Quick Exit (Esc)
+            </button>
+        </div>
+    </header>
+
+    <main class="app-layout">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar" aria-label="Intake Steps">
+            <div class="progress-bar-container">
+                <div class="progress-bar-fill" id="progress-bar-fill"></div>
+            </div>
+            
+            <nav class="step-nav">
+                <ul id="step-indicators">
+                    <li class="step-indicator active" data-step="safety">
+                        <span class="step-num">1</span>
+                        <span class="step-label">Safety & Deadlines</span>
+                    </li>
+                    <li class="step-indicator" data-step="triage">
+                        <span class="step-num">2</span>
+                        <span class="step-label">Legal Matter</span>
+                    </li>
+                    <li class="step-indicator" data-step="details">
+                        <span class="step-num">3</span>
+                        <span class="step-label">Case Details</span>
+                    </li>
+                    <li class="step-indicator hidden" id="id-indicator-property" data-step="property">
+                        <span class="step-num">4</span>
+                        <span class="step-label">Property & Debt</span>
+                    </li>
+                    <li class="step-indicator hidden" id="id-indicator-timeline" data-step="timeline">
+                        <span class="step-num">5</span>
+                        <span class="step-label">Affidavit Timeline</span>
+                    </li>
+                    <li class="step-indicator hidden" id="id-indicator-remote-hearing" data-step="remote-hearing">
+                        <span class="step-num" id="remote-hearing-step-num">6</span>
+                        <span class="step-label">Remote Appearance</span>
+                    </li>
+                    <li class="step-indicator" data-step="review">
+                        <span class="step-num" id="review-step-num">7</span>
+                        <span class="step-label">Review & Export</span>
+                    </li>
                 </ul>
             </nav>
-            <div class="system-status">
-                <span class="status-indicator online"></span>
-                <p>Node: BC, Canada</p>
-                <p>Status: <span id="api-status">Connecting...</span></p>
+
+            <div class="sidebar-footer">
+                <p class="privacy-note">🔒 Data is stored locally in your session and is not sent to external servers.</p>
             </div>
         </aside>
 
-        <!-- Main Content -->
-        <main class="content-area">
-            
-            <!-- Wizard Tab -->
-            <section id="wizard" class="tab-content active">
-                <header>
-                    <h2>Transaction Triage</h2>
-                    <p>Analyze statements and identify Family vs Excluded property</p>
-                </header>
-                <div class="card">
-                    <div class="input-group">
-                        <label for="triage-input">Enter raw statement or text:</label>
-                        <textarea id="triage-input" placeholder="e.g. I bought a house in 2015 before we met, but we paid the mortgage together until we separated in 2022."></textarea>
+        <!-- Wizard Container -->
+        <section class="wizard-container">
+            <form id="intake-form" novalidate>
+                <!-- STEP 1: SAFETY & DEADLINES -->
+                <div class="wizard-step active" id="step-safety">
+                    <div class="step-header">
+                        <h2>Critical Safety & Limitation Deadlines</h2>
+                        <p class="step-desc">Before proceeding, we need to screen for urgent safety concerns and immediate legal deadlines.</p>
                     </div>
-                    <button class="primary-btn" id="analyze-triage-btn">Analyze Entry</button>
-                    
-                    <div class="result-container glassmorphism" id="triage-result" style="display: none;">
-                        <h3>Analysis Result</h3>
-                        <pre id="triage-output"></pre>
-                    </div>
-                </div>
-            </section>
 
-            <!-- Ledger / Contradiction Tab -->
-            <section id="ledger" class="tab-content">
-                <header>
-                    <h2>Contradiction Engine</h2>
-                    <p>Cross-reference user statements or uploaded affidavits against opposing party ledger</p>
-                </header>
-
-                <div class="tabs-sub">
-                    <button class="sub-tab active" data-target="manual-input-section">Manual Input</button>
-                    <button class="sub-tab" data-target="file-upload-section">Upload Affidavits</button>
-                </div>
-
-                <div id="manual-input-section" class="sub-section active">
-                    <div class="card two-col">
-                        <div class="col">
-                            <label>Claimant Statement</label>
-                            <textarea id="claimant-input" placeholder="User's statement... e.g. We separated on Jan 1, 2022."></textarea>
+                    <!-- Safety Section -->
+                    <div class="form-section highlight-section">
+                        <h3><span class="section-icon">🛡️</span> Immediate Safety Screening</h3>
+                        
+                        <div class="form-group">
+                            <label>Do you have immediate concerns about your physical safety, or do you need to obtain an emergency court <span class="glossary-term" data-term="injunction">injunction</span>?</label>
+                            <div class="radio-group">
+                                <label class="radio-card">
+                                    <input type="radio" name="safetyDanger" value="yes" required>
+                                    <div class="radio-content">
+                                        <span class="radio-title">Yes</span>
+                                        <span class="radio-desc">I have urgent safety concerns or need a court injunction.</span>
+                                    </div>
+                                </label>
+                                <label class="radio-card">
+                                    <input type="radio" name="safetyDanger" value="no" required>
+                                    <div class="radio-content">
+                                        <span class="radio-title">No</span>
+                                        <span class="radio-desc">I do not feel in immediate danger at this time.</span>
+                                    </div>
+                                </label>
+                            </div>
+                            <span class="error-msg" id="err-safetyDanger"></span>
                         </div>
-                        <div class="col">
-                            <label>Respondent Statement</label>
-                            <textarea id="respondent-input" placeholder="Opposing party's claim... e.g. We separated in March 2023."></textarea>
+
+                        <!-- Emergency Warning Alert Box -->
+                        <div id="safety-warning-box" class="alert-box alert-danger hidden">
+                            <h4>🚨 Urgent Safety Recommendation</h4>
+                            <p>If you are in immediate danger, please dial <strong>911</strong> or contact your local police.</p>
+                            <p>For immediate support in British Columbia, contact <strong>VictimLink BC</strong> at <strong>1-800-563-0808</strong> (24/7, confidential, multi-lingual). You can also apply for an urgent <span class="glossary-term" data-term="injunction">injunction</span> or safety order at the nearest family court.</p>
+                            <div class="alert-actions">
+                                <button type="button" class="btn btn-secondary btn-sm" onclick="window.open('https://www2.gov.bc.ca/gov/content/justice/about-legal-system/protection-orders', '_blank')">Find Protection Info</button>
+                            </div>
                         </div>
                     </div>
-                    <button class="primary-btn" id="evaluate-consistency-btn">Evaluate Consistency</button>
+
+                    <!-- Deadline Section -->
+                    <div class="form-section">
+                        <h3><span class="section-icon">📅</span> Limitation Deadlines (BC Clock)</h3>
+                        <p class="section-helper">Legal claims must be brought within strict time limits. For family law matters in BC, a strict <span class="glossary-term" data-term="limitation period">limitation period</span> of 2 years applies to divide property and debts.</p>
+
+                        <div class="form-group">
+                            <label for="relationshipStatus">What is/was your relationship status?</label>
+                            <select id="relationshipStatus" name="relationshipStatus" class="form-control" required>
+                                <option value="">-- Select Status --</option>
+                                <option value="married">Married</option>
+                                <option value="commonlaw">Common-Law (Living together in a marriage-like relationship)</option>
+                                <option value="never_cohabited">Never Married / Never Cohabited</option>
+                            </select>
+                            <span class="error-msg" id="err-relationshipStatus"></span>
+                        </div>
+
+                        <div class="form-group hidden" id="group-separation-date">
+                            <label for="separationDate">What was your Date of Separation?</label>
+                            <input type="date" id="separationDate" name="separationDate" class="form-control">
+                            <span class="error-msg" id="err-separationDate"></span>
+                            <div class="helper-text">This is your <span class="glossary-term" data-term="separation date">separation date</span>, which starts the BC 2-year <span class="glossary-term" data-term="limitation period">limitation period</span> clock for property claims for common-law couples.</div>
+                        </div>
+
+                        <div class="form-group hidden" id="group-divorce-date">
+                            <label for="divorceDate">Has a Divorce Order already been granted?</label>
+                            <div class="radio-group-horizontal">
+                                <label class="radio-inline">
+                                    <input type="radio" name="hasDivorceOrder" value="yes"> Yes
+                                </label>
+                                <label class="radio-inline">
+                                    <input type="radio" name="hasDivorceOrder" value="no"> No
+                                </label>
+                            </div>
+                            <span class="error-msg" id="err-hasDivorceOrder"></span>
+                        </div>
+
+                        <div class="form-group hidden" id="group-divorce-order-date">
+                            <label for="divorceOrderDate">Date of the Divorce Order:</label>
+                            <input type="date" id="divorceOrderDate" name="divorceOrderDate" class="form-control">
+                            <span class="error-msg" id="err-divorceOrderDate"></span>
+                            <div class="helper-text">For married couples, the 2-year clock to split assets starts on the date of the Divorce Order.</div>
+                        </div>
+
+                        <!-- Limitation Assessment Status Alert -->
+                        <div id="limitation-alert" class="alert-box hidden">
+                            <h4 id="limitation-alert-title">Limitation Period Status</h4>
+                            <p id="limitation-alert-desc"></p>
+                            <p id="limitation-alert-action" class="alert-highlight"></p>
+                        </div>
+
+                        <!-- Limitation Acknowledgement Checkbox -->
+                        <div class="form-group hidden" id="group-limitation-acknowledgement">
+                            <label class="checkbox-container">
+                                <input type="checkbox" id="limitationWarningAcknowledged" name="limitationWarningAcknowledged">
+                                <span class="checkbox-checkmark"></span>
+                                I acknowledge that I have read and understand the limitation clock status warning.
+                            </label>
+                            <span class="error-msg" id="err-limitationWarningAcknowledged"></span>
+                        </div>
+                    </div>
                 </div>
 
-                <div id="file-upload-section" class="sub-section">
-                    <div class="card two-col" style="margin-bottom: 1.5rem;">
-                        <div class="col file-drop-zone">
-                            <label>Claimant Affidavit (PDF/TXT)</label>
-                            <input type="file" id="claimant-file" accept=".pdf,.txt" class="file-input">
+                <!-- STEP 2: TRIAGE / MATTER SELECTION -->
+                <div class="wizard-step" id="step-triage">
+                    <div class="step-header">
+                        <h2>Select Legal Matter</h2>
+                        <p class="step-desc">Justice Finder currently supports specific pathways. Please select the legal matter that best describes your situation.</p>
+                    </div>
+
+                    <div class="form-section">
+                        <div class="form-group">
+                            <label class="sr-only">Select your legal matter:</label>
+                            <div class="matter-grid">
+                                <label class="matter-card">
+                                    <input type="radio" name="legalMatter" value="family" required>
+                                    <div class="matter-card-content">
+                                        <div class="matter-icon">🏠</div>
+                                        <div class="matter-text">
+                                            <h3>Family Law</h3>
+                                            <p>Separation, divorce, child support, spousal support, and division of <span class="glossary-term" data-term="family property">family property</span> or <span class="glossary-term" data-term="excluded property">excluded property</span>.</p>
+                                        </div>
+                                    </div>
+                                </label>
+
+                                <label class="matter-card">
+                                    <input type="radio" name="legalMatter" value="landlord_tenant" required>
+                                    <div class="matter-card-content">
+                                        <div class="matter-icon">🔑</div>
+                                        <div class="matter-text">
+                                            <h3>Landlord-Tenant</h3>
+                                            <p>Disputes regarding residential tenancies, rent, evictions, repairs, deposits, and hearings.</p>
+                                        </div>
+                                    </div>
+                                </label>
+
+                                <label class="matter-card">
+                                    <input type="radio" name="legalMatter" value="small_claims" required>
+                                    <div class="matter-card-content">
+                                        <div class="matter-icon">💼</div>
+                                        <div class="matter-text">
+                                            <h3>Small Claims</h3>
+                                            <p>Civil disputes involving money or debt claims, contracts, or property damage up to statutory limits.</p>
+                                        </div>
+                                    </div>
+                                </label>
+                            </div>
+                            <span class="error-msg text-center" id="err-legalMatter"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- STEP 3: DETAILS (DYNAMIC BASED ON TRIAGE) -->
+                <div class="wizard-step" id="step-details">
+                    <!-- Dynamic details content injected by JS -->
+                    <div id="details-dynamic-content"></div>
+                </div>
+
+                <!-- STEP 4: PROPERTY & DEBT DIVISION (FAMILY LAW PATH ONLY) -->
+                <div class="wizard-step" id="step-property">
+                    <div class="step-header">
+                        <h2>Property & Debt Division</h2>
+                        <p class="step-desc">Log your assets and debts below. The system will separate <span class="glossary-term" data-term="family property">family property</span> from <span class="glossary-term" data-term="excluded property">excluded property</span> and compute divisible values.</p>
+                    </div>
+
+                    <!-- Asset Addition Form -->
+                    <div class="asset-logger-panel">
+                        <div class="logger-header">
+                            <h3>Add Asset / Debt</h3>
+                            <p class="logger-helper">Fill out details below to add an asset or debt to the ledger.</p>
+                        </div>
+                        
+                        <div class="logger-grid">
+                            <div class="form-group">
+                                <label for="assetName">Asset / Debt Name</label>
+                                <input type="text" id="assetName" class="form-control" placeholder="e.g., Family Home, SUV, Savings Account">
+                                <span class="field-error" id="err-assetName"></span>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="assetType">Asset Category</label>
+                                <select id="assetType" class="form-control">
+                                    <option value="real_estate">🏠 Real Estate (Home, Land)</option>
+                                    <option value="bank_account">💰 Bank Account / Cash</option>
+                                    <option value="vehicle">🚗 Vehicle (Car, Truck, Boat)</option>
+                                    <option value="investment">📈 Investments / RRSPs / TFSA</option>
+                                    <option value="business">💼 Business Interests</option>
+                                    <option value="other">📦 Other Valuable Property</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="assetValueSeparation">Value at Separation Date ($)</label>
+                                <input type="number" id="assetValueSeparation" class="form-control" min="0" placeholder="e.g., 500000">
+                                <span class="field-error" id="err-assetValueSeparation"></span>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="assetValueCurrent">Current Fair Market Value ($)</label>
+                                <input type="number" id="assetValueCurrent" class="form-control" min="0" placeholder="e.g., 520000">
+                                <span class="field-error" id="err-assetValueCurrent"></span>
+                            </div>
+
+                            <div class="form-group switch-group-card">
+                                <div class="switch-card-info">
+                                    <span class="switch-card-title">Excluded Property Claim?</span>
+                                    <span class="switch-card-helper">Did you own this prior to the relationship, or get it via an individual inheritance/gift?</span>
+                                </div>
+                                <label class="switch-control">
+                                    <input type="checkbox" id="assetIsExcluded">
+                                    <span class="switch-slider"></span>
+                                </label>
+                            </div>
+
+                            <div class="form-group hidden" id="group-asset-baseline">
+                                <label for="assetValueBaseline">Value at Start of Relationship ($)</label>
+                                <input type="number" id="assetValueBaseline" class="form-control" min="0" placeholder="0.00">
+                                <span class="field-error" id="err-assetValueBaseline"></span>
+                                <div class="helper-text">Under BC law, this baseline value remains yours entirely. Only growth from this point is split.</div>
+                            </div>
+                        </div>
+
+                        <div class="logger-actions">
+                            <button type="button" id="btn-add-asset" class="btn btn-indigo">Add Asset to Property Log</button>
+                        </div>
+                    </div>
+
+                    <!-- Debt Addition Form -->
+                    <div class="asset-logger-panel debt-logger-panel" style="margin-top: 2rem;">
+                        <div class="logger-header">
+                            <h3>Add Family Debt</h3>
+                            <p class="logger-helper">Input any liabilities or loans. Under BC rules, family debt accumulated during the relationship is generally shared equally regardless of whose name is registered.</p>
+                        </div>
+                        
+                        <div class="logger-grid">
+                            <div class="form-group">
+                                <label for="debtType">Debt Type</label>
+                                <select id="debtType" class="form-control">
+                                    <option value="credit_card">💳 Credit Card Balance</option>
+                                    <option value="line_of_credit">🏦 Line of Credit / Personal Loan</option>
+                                    <option value="mortgage">🏠 Mortgage / Property Lien</option>
+                                    <option value="car_loan">🚗 Vehicle Financing or Lease</option>
+                                    <option value="student_loan">🎓 Student Loans</option>
+                                    <option value="other">📦 Other Outstanding Liability</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="debtAccountHolder">Name on Account</label>
+                                <select id="debtAccountHolder" class="form-control">
+                                    <option value="joint">Joint (Both Names)</option>
+                                    <option value="applicant">Applicant (You)</option>
+                                    <option value="respondent">Respondent (Ex-Spouse)</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group" style="grid-column: span 2;">
+                                <label for="debtCreditorName">Creditor / Institution Name</label>
+                                <input type="text" id="debtCreditorName" class="form-control" placeholder="e.g., TD Visa, Scotiabank Line of Credit">
+                                <span class="field-error" id="err-debtCreditorName"></span>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="debtValueSeparation">Balance at Separation ($)</label>
+                                <input type="number" id="debtValueSeparation" class="form-control" min="0" placeholder="0.00">
+                                <span class="field-error" id="err-debtValueSeparation"></span>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="debtValueCurrent">Current Outstanding Balance ($)</label>
+                                <input type="number" id="debtValueCurrent" class="form-control" min="0" placeholder="0.00">
+                                <span class="field-error" id="err-debtValueCurrent"></span>
+                            </div>
+                        </div>
+
+                        <div class="logger-actions">
+                            <button type="button" id="btn-add-debt" class="btn btn-dark" style="background-color: #1f2937; border-color: #374151; color: white;">Add Liability to Debt Log</button>
+                        </div>
+                    </div>
+
+                    <!-- Asset Ledger Table -->
+                    <div class="form-section">
+                        <h3>Asset Division Ledger</h3>
+                        <div class="table-responsive">
+                            <table class="asset-table" id="asset-table">
+                                <thead>
+                                    <tr>
+                                        <th>Asset Details</th>
+                                        <th>Classification</th>
+                                        <th class="text-right">Excluded Base</th>
+                                        <th class="text-right">Divisible Growth/Value</th>
+                                        <th class="text-center">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="asset-list-tbody">
+                                    <!-- Dynamic rows -->
+                                    <tr class="empty-row-placeholder">
+                                        <td colspan="5">No assets logged yet. Use the intake form to populate your balance sheet.</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Debt Ledger Table -->
+                    <div class="form-section" style="margin-top: 2rem;">
+                        <h3>Debt Division Ledger</h3>
+                        <div class="table-responsive">
+                            <table class="asset-table" id="debt-table">
+                                <thead>
+                                    <tr>
+                                        <th>Debt Details</th>
+                                        <th>Name on Account</th>
+                                        <th class="text-right">Balance at Separation</th>
+                                        <th class="text-right">Current Balance</th>
+                                        <th class="text-center">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="debt-list-tbody">
+                                    <!-- Dynamic rows -->
+                                    <tr class="empty-row-placeholder">
+                                        <td colspan="5">No debts logged yet. Use the intake form to populate your liabilities.</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Calculations Summary Panel -->
+                    <div class="form-section" style="margin-top: 2rem;">
+                        <div class="property-summary-panel">
+                            <div class="summary-card">
+                                <span class="summary-label">Protected Excluded Value</span>
+                                <span class="summary-value" id="summary-total-excluded">$0.00</span>
+                                <span class="summary-subtext">✓ Retained 100% by original owner</span>
+                            </div>
+                            <div class="summary-card">
+                                <span class="summary-label">Net Divisible Family Property</span>
+                                <span class="summary-value" id="summary-total-family">$0.00</span>
+                                <span class="summary-subtext">Total divisible family assets minus family debt</span>
+                            </div>
+                            <div class="summary-card highlight-card">
+                                <span class="summary-label">Presumed 50/50 Net Share Allocation</span>
+                                <span class="summary-value" id="summary-equal-share">$0.00</span>
+                                <span class="summary-subtext">Each party's net share under the Family Law Act</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- STEP 5: AFFIDAVIT TIMELINE & CONFLICT CROSS-REFERENCE -->
+                <div class="wizard-step" id="step-timeline">
+                    <div class="step-header">
+                        <h2>Affidavit Timeline & Conflict Cross-Reference</h2>
+                        <p class="step-desc">This system cross-references multiple sworn statements, maps them to a master timeline, and highlights evidentiary discrepancies.</p>
+                    </div>
+
+                    <div class="form-section">
+                        <h3>1. Paste Affidavit Text Blocks</h3>
+                        <p class="section-helper-text">Enter text from sworn statements or affidavit paragraphs to automatically extract date-based event ledgers and catch factual contradictions.</p>
+                        
+                        <div class="logger-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-top: 1rem;">
+                            <div class="form-group">
+                                <label for="timelineClaimantText">Your Affidavit Text (Claimant / Applicant)</label>
+                                <textarea id="timelineClaimantText" class="form-control" rows="8" placeholder="e.g. Paragraph 4: On October 15, 2025, we separated. I remained in the family home. Paragraph 5: On December 1, 2025, I paid $5,000 for roof repairs."></textarea>
+                            </div>
+                            <div class="form-group">
+                                <label for="timelineRespondentText">Their Affidavit Text (Respondent)</label>
+                                <textarea id="timelineRespondentText" class="form-control" rows="8" placeholder="e.g. Paragraph 6: The claimant and I separated on October 28, 2025. Paragraph 7: The roof repairs occurred in January 2026, and the claimant paid nothing."></textarea>
+                            </div>
+                        </div>
+                        
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 1rem; flex-wrap: wrap; gap: 1rem;">
+                            <button type="button" id="btn-analyze-affidavits" class="btn btn-primary btn-lg">✨ Analyze & Cross-Reference Affidavits</button>
+                            <span id="ai-engine-status" class="badge badge-yellow">⚠️ Fallback NLP Engine (Add GEMINI_API_KEY to .env for live AI)</span>
+                        </div>
+                    </div>
+
+                    <!-- 2. Manual Timeline Event Creator (Evidence Linker nested inside) -->
+                    <div class="form-section" style="margin-top: 2rem; border-top: 1px solid var(--border-color); padding-top: 1.5rem;">
+                        <h3>2. Add Custom Timeline Event</h3>
+                        <p class="section-helper-text">Manually add timeline events and link verification documents from your Evidence Vault.</p>
+                        
+                        <div class="logger-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-top: 1rem;">
+                            <!-- Left: Event details form fields -->
+                            <div style="display: flex; flex-direction: column; gap: 1rem;">
+                                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                                    <div class="form-group">
+                                        <label for="manualEventDate">Event Date</label>
+                                        <input type="date" id="manualEventDate" class="form-control" />
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="manualEventTitle">Event Title</label>
+                                        <input type="text" id="manualEventTitle" class="form-control" placeholder="e.g., Date of Separation" />
+                                    </div>
+                                </div>
+                                
+                                <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 1rem;">
+                                    <div class="form-group">
+                                        <label for="manualEventSource">Source Affidavit</label>
+                                        <input type="text" id="manualEventSource" class="form-control" placeholder="e.g., Claimant Affidavit #1" />
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="manualEventPara">Paragraph Number</label>
+                                        <input type="number" id="manualEventPara" class="form-control" placeholder="e.g., 4" min="1" />
+                                    </div>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label for="manualEventDesc">Factual Narrative / Description</label>
+                                    <textarea id="manualEventDesc" class="form-control" rows="4" placeholder="Factual narrative of what occurred..."></textarea>
+                                </div>
+                            </div>
                             
-                            <label style="margin-top: 1.5rem;">Claimant Exhibits (Optional)</label>
-                            <input type="file" id="claimant-exhibits" accept=".pdf,.txt,.png,.jpg,.jpeg" class="file-input" multiple>
+                            <!-- Right: Supporting Evidence Linker Card -->
+                            <div class="evidence-linker-card" style="background-color: var(--bg-light); border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: 1.5rem; display: flex; flex-direction: column; gap: 1rem;">
+                                <div>
+                                    <h5 style="font-size: 0.95rem; font-weight: bold; color: var(--text-dark); margin: 0;">Link Supporting Evidence (Exhibits)</h5>
+                                    <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 0.25rem;">
+                                        Attach verification documents directly from your Evidence Vault to back up this timeline claim.
+                                    </p>
+                                </div>
+                                
+                                <!-- Live Media Capture Section -->
+                                <div style="display: flex; flex-direction: column; gap: 0.5rem; background-color: rgba(99, 102, 241, 0.03); border: 1px dashed rgba(99, 102, 241, 0.2); border-radius: var(--radius-md); padding: 0.75rem;">
+                                    <div style="display: flex; gap: 0.5rem; align-items: center; justify-content: space-between;">
+                                        <span style="font-size: 0.75rem; font-weight: bold; color: var(--text-dark);">📸 Capture Live:</span>
+                                        <div style="display: flex; gap: 0.4rem;">
+                                            <button type="button" id="btn-capture-photo" class="btn btn-secondary" style="font-size: 0.75rem; padding: 0.35rem 0.6rem; min-width: auto; background-color: white; border: 1px solid var(--border-color);">📸 Photo</button>
+                                            <button type="button" id="btn-capture-video" class="btn btn-secondary" style="font-size: 0.75rem; padding: 0.35rem 0.6rem; min-width: auto; background-color: white; border: 1px solid var(--border-color);">🎥 Video</button>
+                                            <button type="button" id="btn-capture-audio" class="btn btn-secondary" style="font-size: 0.75rem; padding: 0.35rem 0.6rem; min-width: auto; background-color: white; border: 1px solid var(--border-color);">🎤 Audio</button>
+                                        </div>
+                                    </div>
+                                    <div style="border-top: 1px solid rgba(99, 102, 241, 0.1); padding-top: 0.4rem; display: flex; align-items: center; justify-content: space-between;">
+                                        <span style="font-size: 0.75rem; font-weight: bold; color: var(--text-dark);">📤 Upload File:</span>
+                                        <input type="file" id="vault-file-picker" accept=".pdf,.doc,.docx,.png,.jpg,.jpeg,.txt" style="display: none;">
+                                        <button type="button" id="btn-upload-file" class="btn btn-secondary" style="font-size: 0.75rem; padding: 0.35rem 0.6rem; min-width: auto; background-color: white; border: 1px solid var(--border-color);">📤 Upload from Device</button>
+                                    </div>
+                                </div>
+                                <div id="capture-status-note" class="hidden" style="font-size: 0.75rem; color: #16a34a; font-weight: 500; text-align: center; margin-top: -0.25rem;"></div>
+                                
+                                <div style="display: grid; grid-template-columns: 1fr 2fr; gap: 0.75rem;">
+                                    <div class="form-group">
+                                        <label for="linkerExhibitLetter">Exhibit Letter</label>
+                                        <input type="text" id="linkerExhibitLetter" class="form-control" placeholder="e.g., A" style="text-align: center; text-transform: uppercase;" maxlength="2" />
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="linkerFilePicker">Select Document from Vault</label>
+                                        <select id="linkerFilePicker" class="form-control">
+                                            <option value="">-- Choose File --</option>
+                                            <option value="ev_001">bank_statement_jan2026.pdf (PDF)</option>
+                                            <option value="ev_002">text_threads_separation_day.png (Image)</option>
+                                            <option value="ev_003">tenancy_agreement_surrey.pdf (PDF)</option>
+                                            <option value="ev_004">moving_truck_invoice.pdf (PDF)</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label for="linkerDescription">Court Description Statement</label>
+                                    <input type="text" id="linkerDescription" class="form-control" placeholder="e.g., Attached hereto and marked as Exhibit 'A' is..." />
+                                </div>
+                                
+                                <button type="button" id="btn-link-exhibit" class="btn btn-secondary" style="background-color: rgba(99, 102, 241, 0.05); color: var(--color-primary); border: 1px solid rgba(99, 102, 241, 0.2); font-weight: 600; font-size: 0.85rem;">
+                                    ➕ Link Exhibit to This Event Node
+                                </button>
+                                
+                                <!-- Attached Exhibits list -->
+                                <div id="attached-exhibits-preview" class="hidden" style="border-top: 1px solid var(--border-color); padding-top: 0.75rem; display: flex; flex-direction: column; gap: 0.5rem;">
+                                    <span style="font-size: 0.75rem; font-weight: bold; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em;">Currently Attached:</span>
+                                    <div id="attached-exhibits-list" style="display: flex; flex-direction: column; gap: 0.5rem;"></div>
+                                </div>
+                            </div>
                         </div>
-                        <div class="col file-drop-zone">
-                            <label>Respondent Affidavit (PDF/TXT)</label>
-                            <input type="file" id="respondent-file" accept=".pdf,.txt" class="file-input">
+                        
+                        <div style="display: flex; justify-content: flex-end; margin-top: 1.5rem;">
+                            <button type="button" id="btn-save-manual-event" class="btn btn-primary btn-lg">💾 Save & Append Event to Master Timeline</button>
+                        </div>
+                    </div>
+
+                    <!-- Evidentiary Inconsistencies Alert Box -->
+                    <div class="summary-section hidden" id="timeline-inconsistency-panel" style="background-color: rgba(239, 68, 68, 0.05); border: 1px solid rgba(239, 68, 68, 0.2); border-radius: var(--radius-lg); padding: 1.5rem; margin-top: 2rem;">
+                        <h3 style="color: #ef4444; font-size: 1.1rem; display: flex; align-items: center; gap: 0.5rem; margin-bottom: 1rem;">
+                            ⚠️ Evidentiary Inconsistencies Detected
+                        </h3>
+                        <div id="timeline-inconsistency-list" style="display: flex; flex-direction: column; gap: 1rem;">
+                            <!-- Inconsistencies will be dynamically rendered here -->
+                        </div>
+                    </div>
+
+                    <!-- Evidence Vault Dashboard -->
+                    <div class="form-section hidden" id="evidence-vault-dashboard-section" style="margin-top: 2rem;">
+                        <div style="margin-bottom: 1rem;">
+                            <h3>Evidence Vault</h3>
+                            <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 0.25rem;">
+                                Secure local storage repository. Categorize your documents, system-timestamped photos, and video recordings before matching them to court timeline events.
+                            </p>
+                        </div>
+
+                        <!-- Category Filter Tabs -->
+                        <div id="vault-category-tabs" style="display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1.5rem;">
+                            <!-- Dynamically rendered tabs -->
+                        </div>
+
+                        <!-- File Grid Layout -->
+                        <div id="vault-cards-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1rem;">
+                            <!-- Dynamically rendered vault items -->
+                        </div>
+                    </div>
+
+                    <!-- Chronological Master Timeline -->
+                    <div class="form-section hidden" id="timeline-master-section" style="margin-top: 2rem;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid var(--border-color); padding-bottom: 0.5rem; margin-bottom: 1.5rem;">
+                            <h3>Chronological Master Timeline</h3>
+                            <div style="display: flex; gap: 0.5rem;">
+                                <button type="button" id="btn-export-timeline-word" class="btn btn-secondary btn-sm">💾 Export Word (.docx)</button>
+                                <button type="button" id="btn-export-timeline-pdf" class="btn btn-secondary btn-sm">📄 Export PDF Statement</button>
+                            </div>
+                        </div>
+                        <div id="timeline-event-list" style="position: relative; border-left: 2px solid var(--border-color); margin-left: 1rem; padding-left: 1.5rem; display: flex; flex-direction: column; gap: 1.5rem;">
+                            <!-- Timeline events will be dynamically rendered here -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- STEP 6: REMOTE COURT HEARING PLANNER -->
+                <div class="wizard-step" id="step-remote-hearing">
+                    <div class="step-header">
+                        <h2>Remote Court Hearing Planner</h2>
+                        <p class="step-desc">Schedule your virtual court appearance (Zoom, Google Meet, Teams) and prepare with our interactive courtroom simulation assistant.</p>
+                    </div>
+
+                    <div class="remote-grid">
+                        <!-- Left Column: Scheduler & Guidelines -->
+                        <div style="display: flex; flex-direction: column; gap: 1.5rem;">
+                            <div class="form-section">
+                                <h3>Schedule Remote Hearing</h3>
+                                <div class="form-grid">
+                                    <div class="form-group">
+                                        <label for="hearing-case-number">Court File / Case Number</label>
+                                        <input type="text" id="hearing-case-number" placeholder="e.g., E260195" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="hearing-registry">Court Registry</label>
+                                        <input type="text" id="hearing-registry" placeholder="e.g., Vancouver Law Courts" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="hearing-date">Hearing Date</label>
+                                        <input type="date" id="hearing-date" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="hearing-time">Hearing Time</label>
+                                        <input type="time" id="hearing-time" required>
+                                    </div>
+                                    <div class="form-group" style="grid-column: span 2;">
+                                        <label for="hearing-platform">Video Call Platform</label>
+                                        <select id="hearing-platform">
+                                            <option value="zoom">🎥 Zoom (Default for BC Supreme Court hearings)</option>
+                                            <option value="teams">💻 Microsoft Teams (Default for Provincial court & conferences)</option>
+                                            <option value="meet">🤝 Google Meet (Common for client/mediator prep sessions)</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <button type="button" id="btn-save-hearing" class="btn btn-primary" style="margin-top: 1rem; width: 100%;">💾 Save & Schedule Appearance</button>
+                            </div>
+
+                            <div class="form-section" style="margin-top: 0.5rem;">
+                                <h3>Scheduled Hearings</h3>
+                                <div id="scheduled-hearings-list" class="hearing-ledger-list">
+                                    <!-- Dynamic hearings list will render here -->
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Right Column: Interactive Courtroom Simulator -->
+                        <div class="simulator-card">
+                            <div style="display: flex; justify-content: space-between; align-items: center;">
+                                <h3 style="margin: 0; color: #fbbf24;">🎥 Virtual Courtroom Simulator</h3>
+                                <span id="sim-status-badge" style="background-color: #ef4444; color: white; padding: 0.2rem 0.5rem; border-radius: var(--radius-sm); font-size: 0.65rem; font-weight: bold; text-transform: uppercase;">Offline</span>
+                            </div>
                             
-                            <label style="margin-top: 1.5rem;">Respondent Exhibits (Optional)</label>
-                            <input type="file" id="respondent-exhibits" accept=".pdf,.txt,.png,.jpg,.jpeg" class="file-input" multiple>
+                            <p style="font-size: 0.8rem; color: #9ca3af; margin: 0;">Test your webcam hardware, verify your screen settings, and practice addressing the Court.</p>
+
+                            <!-- Video Feeds Container -->
+                            <div class="video-feeds-container">
+                                <!-- Main User webcam stream -->
+                                <div class="main-video-feed">
+                                    <div class="feed-watermark">🔴 CLIENT PREVIEW (YOU)</div>
+                                    <video id="webcam-preview" autoplay playsinline style="display: none;"></video>
+                                    <div id="webcam-placeholder" class="feed-fallback-msg">
+                                        <span style="font-size: 2.5rem; color: #64748b;">📷</span>
+                                        <span>Camera Stream Inactive</span>
+                                        <button type="button" id="btn-start-sim" class="btn btn-secondary btn-xs" style="margin-top: 0.5rem;">🎥 Launch Virtual Courtroom</button>
+                                    </div>
+                                </div>
+
+                                <!-- Opposing / Court feeds (only active when courtroom simulator starts) -->
+                                <div class="opposing-feeds-grid">
+                                    <div class="remote-feed-thumbnail">
+                                        <div class="remote-feed-placeholder">
+                                            <span id="judge-feed-icon">⚖️</span>
+                                            <div id="judge-feed-name" style="font-weight: 500; font-size: 0.75rem;">Hon. Justice Sterling</div>
+                                            <div style="font-size: 0.65rem; color: #9ca3af;" id="judge-status">Awaiting feed...</div>
+                                        </div>
+                                        <div class="remote-name-label">JUDGE (BC Supreme Court)</div>
+                                    </div>
+                                    <div class="remote-feed-thumbnail">
+                                        <div class="remote-feed-placeholder">
+                                            <span id="opposing-feed-icon">💼</span>
+                                            <div style="font-weight: 500; font-size: 0.75rem;">R. Vance (Opposing Counsel)</div>
+                                            <div style="font-size: 0.65rem; color: #9ca3af;" id="opposing-status">Awaiting feed...</div>
+                                        </div>
+                                        <div class="remote-name-label">OPPOSING COUNSEL</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Live Transcript Dialogue Feed -->
+                            <div id="dialogue-feed" class="simulated-dialog-feed">
+                                <div class="dialog-msg judge">
+                                    <span class="dialog-speaker">Clerk</span>: Welcome to the Virtual Courtroom Simulator. Click "Launch" to start testing your video call.
+                                </div>
+                            </div>
+
+                            <!-- Call Action Controls -->
+                            <div class="call-controls-row">
+                                <button type="button" id="btn-toggle-mic" class="control-btn" title="Mute/Unmute Mic" disabled>🎤</button>
+                                <button type="button" id="btn-toggle-video" class="control-btn" title="Toggle Camera" disabled>📷</button>
+                                <button type="button" id="btn-speak-court" class="control-btn" style="width: auto; border-radius: var(--radius-md); padding: 0 1rem; font-size: 0.8rem; font-weight: bold; background-color: #0284c7;" title="Address the Court" disabled>💬 Address Court</button>
+                                <button type="button" id="btn-hangup" class="control-btn btn-hangup" title="Exit Courtroom" disabled>🛑</button>
+                            </div>
                         </div>
                     </div>
-                    <button class="primary-btn" id="analyze-files-btn">Analyze Documents</button>
                 </div>
 
-                <div class="result-container glassmorphism" id="consistency-result" style="display: none;">
-                    <h3>Inconsistencies Found</h3>
-                    <pre id="consistency-output"></pre>
-                    
-                    <h3 style="margin-top: 2rem;">Cross-Referenced Timeline</h3>
-                    <div id="cross-timeline-output" class="timeline-visualizer"></div>
-                    
-                    <div class="export-actions" style="margin-top: 2rem; display: flex; gap: 1rem; border-top: 1px solid var(--border-color); padding-top: 1.5rem;">
-                        <button class="secondary-btn" id="export-text-btn">Save as Text</button>
-                        <button class="secondary-btn" id="export-csv-btn">Export Timeline to Excel</button>
-                        <button class="primary-btn" id="export-pdf-btn">Print / Save as PDF</button>
+                <!-- STEP 6: SUMMARY & EXPORT -->
+                <div class="wizard-step" id="step-review">
+                    <div class="step-header">
+                        <h2>Review & Export</h2>
+                        <p class="step-desc">Verify your information and export your structured data package. This data remains secure on your machine.</p>
+                    </div>
+
+                    <!-- Schema Validation Banner -->
+                    <div id="schema-validation-banner" class="alert-box alert-success">
+                        <h4>✅ Schema Status: Validated</h4>
+                        <p>All data strictly conforms to the <code>Justice Finder Intake Schema v1.0.0</code>.</p>
+                    </div>
+
+                    <!-- Summary Cards -->
+                    <div class="summary-details">
+                        <!-- Safety Summary -->
+                        <div class="summary-section">
+                            <h3>🛡️ Safety & Urgent Action Summary</h3>
+                            <table class="summary-table">
+                                <tbody>
+                                    <tr>
+                                        <th>Urgent Danger Warning:</th>
+                                        <td id="summary-danger-flag" class="text-bold">-</td>
+                                    </tr>
+                                    <tr>
+                                        <th>Limitation Clock Status:</th>
+                                        <td id="summary-limitation-status" class="text-bold">-</td>
+                                    </tr>
+                                    <tr>
+                                        <th>Expiry Threshold Date:</th>
+                                        <td id="summary-limitation-expiry">-</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- Matter Summary -->
+                        <div class="summary-section">
+                            <h3>📂 Matter Profile</h3>
+                            <table class="summary-table">
+                                <tbody>
+                                    <tr>
+                                        <th>Selected Legal Category:</th>
+                                        <td id="summary-matter-type" class="text-bold">-</td>
+                                    </tr>
+                                    <tr id="row-summary-relationship" class="hidden">
+                                        <th>Relationship Status:</th>
+                                        <td id="summary-relationship">-</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- Dynamic Case Details Summary -->
+                        <div class="summary-section" id="summary-section-matter-details">
+                            <h3>📝 Case Details</h3>
+                            <div id="summary-matter-details-content">
+                                <p class="text-muted">No details provided.</p>
+                            </div>
+                        </div>
+
+                        <!-- Property Asset Summary (Conditional) -->
+                        <div class="summary-section hidden" id="summary-section-assets">
+                            <h3>💰 Property Assets</h3>
+                            <div class="table-responsive">
+                                <table class="summary-asset-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Asset Name</th>
+                                            <th>Category</th>
+                                            <th>Classification</th>
+                                            <th>Current Value</th>
+                                            <th>Separation Value</th>
+                                            <th>Divisible Amount</th>
+                                            <th>Presumed Share</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="summary-asset-list-tbody">
+                                        <!-- Dynamic items -->
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            <h3 style="margin-top: 2rem;">💳 Family Liabilities & Debts</h3>
+                            <div class="table-responsive">
+                                <table class="summary-asset-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Creditor Name</th>
+                                            <th>Debt Type</th>
+                                            <th>Name on Account</th>
+                                            <th>Balance at Separation</th>
+                                            <th>Current Balance</th>
+                                            <th>Presumed Share</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="summary-debt-list-tbody">
+                                        <!-- Dynamic items -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Export Actions -->
+                    <div class="export-panel" style="display: flex; gap: 1rem; align-items: center; justify-content: center; flex-wrap: wrap;">
+                        <p class="export-helper-text" style="width: 100%; text-align: center;">Exporting creates a standardized, machine-readable JSON document or a court-ready PDF statement for pre-filling legal forms or sharing with legal advisors.</p>
+                        <button type="button" id="btn-export-json" class="btn btn-indigo btn-lg">💾 Export Structured Intake Data (JSON)</button>
+                        <button type="button" id="btn-export-pdf" class="btn btn-emerald btn-lg" style="background-color: #059669; border-color: #059669; color: white;">📄 Export Court-Ready PDF Statement</button>
                     </div>
                 </div>
-            </section>
 
-            <!-- Timeline Tab -->
-            <section id="timeline" class="tab-content">
-                <header>
-                    <h2>Chronological Timeline</h2>
-                    <p>Parse raw transcripts to extract key dates and events</p>
-                </header>
-                <div class="card">
-                    <label>Raw Transcript / Notes</label>
-                    <textarea id="timeline-input" placeholder="Paste messy raw transcript here..."></textarea>
-                    <button class="primary-btn" id="generate-timeline-btn">Extract Timeline</button>
-                    <div class="result-container glassmorphism" id="timeline-result" style="display: none;">
-                        <h3>Timeline Events</h3>
-                        <div id="timeline-output" class="timeline-visualizer"></div>
-                    </div>
-                </div>
-            </section>
+                <!-- Wizard Actions Footer -->
+                <footer class="wizard-actions">
+                    <button type="button" id="btn-prev" class="btn btn-secondary hidden">← Back</button>
+                    <button type="button" id="btn-next" class="btn btn-primary">Next Step →</button>
+                </footer>
+            </form>
+        </section>
+    </main>
 
-            <!-- Video Simulator Tab -->
-            <section id="simulator" class="tab-content">
-                <header>
-                    <h2>Video Simulator</h2>
-                    <p>Analyze mock hearing statements</p>
-                </header>
-                <div class="card video-card">
-                    <div class="video-placeholder">
-                        <div class="play-icon">▶</div>
-                        <p>Simulated Hearing Input</p>
-                    </div>
-                    <p class="transcript-preview" id="sim-transcript">"I am the respondent. I received the inheritance of $50,000 on June 15, 2018."</p>
-                    <button class="primary-btn" id="simulate-btn">Process Transcript</button>
-                </div>
-            </section>
-
-        </main>
+    <!-- INLINE GLOSSARY POPOVER TOOLTIP -->
+    <div id="glossary-popover" class="glossary-popover" role="tooltip" aria-hidden="true">
+        <div class="popover-header">
+            <h4 id="popover-term">Legal Term</h4>
+            <button type="button" id="popover-close-btn" class="popover-close-btn" aria-label="Close tooltip">&times;</button>
+        </div>
+        <div class="popover-body">
+            <p id="popover-definition">Plain language definition will appear here.</p>
+        </div>
+        <div class="popover-arrow"></div>
     </div>
+
     <script src="app.js"></script>
+
+    <!-- TEST RUNNER PANEL -->
+    <div id="test-runner-panel" class="test-runner-panel">
+        <div class="panel-header">
+            <h3>🧪 UI Diagnostic Test Suite</h3>
+            <button type="button" id="close-tests-btn" class="panel-close-btn">&times;</button>
+        </div>
+        <div class="panel-body">
+            <p class="test-runner-status" id="test-runner-status">Click "Start Test Run" to programmatically verify safety checks, deadline clocks, asset split math, validation schemas, and tooltips.</p>
+            <div class="test-actions">
+                <button type="button" id="btn-start-tests" class="btn btn-indigo btn-sm">▶️ Start Test Run</button>
+            </div>
+            <div class="test-results" id="test-results-list"></div>
+        </div>
+    </div>
+    <script src="tests.js"></script>
 </body>
 </html>

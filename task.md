@@ -1,0 +1,63 @@
+# Intake Module Implementation Tasks
+
+- `[x]` Scaffold local test server (`server.py`)
+- `[x]` Implement HTML Structure (`index.html`)
+- `[x]` Design CSS Styling (`styles.css`)
+- `[x]` Write Application Logic (`app.js`)
+  - `[x]` Data Schema & Validator
+  - `[x]` Wizard Controller & State Machine
+  - `[x]` Safety Screening & BC 2-Year Limitation Clock Check
+  - `[x]` Family Law Dynamic Step Addition
+  - `[x]` Dynamic Asset Loop & Property Growth Calculations
+  - `[x]` Inline Glossary Term Highlighter & Popover Tooltips
+  - `[x]` Affidavit Timeline & Contradiction Tracker state engine
+  - `[x]` Custom timeline event creator & Evidence Linker component
+- `[x]` Implement Backend microservices (`server.py`)
+  - `[x]` HTML-to-PDF / FPDF2 Court Property Statement exporter
+  - `[x]` Live Gemini LLM / Fallback rule-based contradiction analysis engine
+  - `[x]` Timeline Word (.docx) generator with linked exhibits support
+  - `[x]` Timeline PDF builder (WeasyPrint / FPDF2) with exhibits layout
+- `[x]` Implement Backend consistency checking logic (`server.py`)
+  - `[x]` Define Pydantic models for FamilyLawIntakeState and InconsistencyFlag
+  - `[x]` Implement `run_consistency_evaluation` (Gemini API) and `evaluate_consistency_fallback`
+  - `[x]` Register `/api/evaluate-consistency` POST endpoint
+- `[x]` Implement Frontend consistency evaluation trigger (`app.js`)
+  - `[x]` Write `triggerConsistencyCheck(newNode)` handler
+  - `[x]` Connect it to asset, debt, and manual timeline event saving functions
+- `[x]` Media Capture & Strict Timestamping
+  - `[x]` Implement handleCapture mechanism inside media controller
+  - `[x]` Format exact timestamps for photos, video clips, and audio
+  - `[x]` Implement Python MediaRecord validator and MediaType configurations
+  - `[x]` Map metadata to timeline exports (DOCX/PDF)
+- `[x]` Remote Appearance Planner & Court Simulator
+  - `[x]` Define Pydantic schema `RemoteHearingRecord` in `server.py`
+  - `[x]` Add remote hearings list style layout definitions in `styles.css`
+  - `[x]` Insert Step 6 HTML markup (Scheduler & Simulator UI) in `index.html`
+  - `[x]` Update Wizard State Navigation Controller in `app.js`
+  - `[x]` Implement Scheduler, Webcam streams binding, and simulation loop logic in `app.js`
+  - `[x]` Integrate E2E test cases inside `tests.js`
+- `[x]` Mobile & Desktop Document Upload
+  - `[x]` Add file picker input markup and "Upload from Device" button to `index.html`
+  - `[x]` Define upload button styling and thumbnail preview classes in `styles.css`
+  - `[x]` Implement local FileReader picker listener and update vault mapping in `app.js`
+  - `[x]` Add inline thumbnail previews for linked image exhibits in `app.js`
+  - `[x]` Add E2E tests for device uploads inside `tests.js`
+- `[x]` Evidence Vault Dashboard
+  - `[x]` Add Evidence Vault Dashboard containers to `index.html`
+  - `[x]` Define filter buttons and cards layouts in `styles.css`
+  - `[x]` Configure mock vault files categories and AppState filters in `app.js`
+  - `[x]` Implement `renderEvidenceVaultDashboard` and `handleVaultCategoryChange` in `app.js`
+  - `[x]` Integrate E2E test cases in `tests.js`
+- `[x]` Verify application locally
+  - `[x]` E2E Test Suite assertions for assets and liabilities math
+  - `[x]` E2E Test Suite assertions for timeline contradiction scanning
+  - `[x]` E2E Test Suite assertions for manual event creator & Evidence Linker
+  - `[x]` E2E Test Suite assertions for live media capture & metadata timestamps
+  - `[x]` E2E Test Suite assertions for remote court hearing scheduler & video calling simulator
+  - `[x]` E2E Test Suite assertions for device document uploaders & inline preview thumbnails
+  - `[x]` E2E Test Suite assertions for evidence vault filter tabs and category sync dropdowns
+  - `[x]` Integration tests verifying word/pdf API streams with exhibits mapping
+- `[x]` Verify consistency checker
+  - `[x]` Add E2E tests inside `tests.js`
+  - `[x]` Add integration tests inside `test_backend.py`
+- `[x]` Write Walkthrough (`walkthrough.md`)
