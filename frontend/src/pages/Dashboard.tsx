@@ -13,7 +13,7 @@ export const Dashboard = () => {
 };
 
 const ClientDashboard = () => {
-  const { state } = useAppContext();
+  const { state, deleteConsultation } = useAppContext();
   const user = state.currentUser;
   
   return (
