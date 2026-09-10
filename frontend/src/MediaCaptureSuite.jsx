@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 
-export function MediaCaptureSuite({ onMediaSaved }) {
+export function MediaCaptureSuite({ onMediaSaved, onLinkToBuilder }) {
   const [activeTab, setActiveTab] = useState('camera'); // 'camera' or 'video' or 'audio'
   const [capturing, setCapturing] = useState(false);
   const [capturedItems, setCapturedItems] = useState([]);
@@ -255,7 +255,18 @@ export function MediaCaptureSuite({ onMediaSaved }) {
                         {item.type === 'Evidence Photo' ? '📸' : item.type === 'Video Recording' ? '🎥' : '🎤'}{' '}
                         {item.type}
                       </strong>
-                      <span className="text-[10px] font-mono text-slate-500">{item.timestamp.split(' ')[1]}</span>
+                      <div className="flex items-center gap-2">
+                        {onLinkToBuilder && (
+                          <button
+                            type="button"
+                            onClick={() => onLinkToBuilder(item)}
+                            className="text-[9px] bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-1.5 py-0.5 rounded transition-all focus:outline-none"
+                          >
+                            ➕ Link
+                          </button>
+                        )}
+                        <span className="text-[10px] font-mono text-slate-500">{item.timestamp.split(' ')[1]}</span>
+                      </div>
                     </div>
                     <span className="font-mono text-[9px] text-indigo-400 break-all">{item.filePath}</span>
                     {item.note && (
